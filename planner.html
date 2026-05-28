@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meu Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F5F0;
+    --surface: #FFFFFF;
+    --surface2: #F0EDE6;
+    --border: rgba(0,0,0,0.08);
+    --border2: rgba(0,0,0,0.14);
+    --text: #1A1917;
+    --text2: #6B6760;
+    --text3: #9E9B96;
+    --accent: #3D3680;
+    --accent-light: #EEEDFE;
+    --green: #1D9E75;
+    --green-light: #EAF3DE;
+    --green-text: #2D6B18;
+    --red: #C93535;
+    --red-light: #FCEBEB;
+    --red-text: #8A2020;
+    --amber: #B86B0A;
+    --amber-light: #FEF3E2;
+    --amber-text: #7A4508;
+    --blue: #1A5FA8;
+    --blue-light: #E6F1FB;
+    --blue-text: #0E3D72;
+    --purple-light: #EEEDFE;
+    --purple-text: #3D3680;
+    --radius: 14px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .container {
+    max-width: 580px;
+    margin: 0 auto;
+  }
+
+  /* Header */
+  .header {
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .header-left h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px;
+    font-weight: 400;
+    color: var(--text);
+    line-height: 1.1;
+  }
+  .header-left .subtitle {
+    font-size: 13px;
+    color: var(--text3);
+    margin-top: 4px;
+  }
+
+  /* Day nav */
+  .day-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 4px 6px;
+    box-shadow: var(--shadow);
+  }
+  .nav-btn {
+    width: 30px; height: 30px;
+    background: none; border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text2);
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+  }
+  .nav-btn:hover { background: var(--surface2); }
+  .day-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    min-width: 110px;
+    text-align: center;
+  }
+
+  /* Progress */
+  .progress-wrap {
+    margin-bottom: 1.5rem;
+    display: none;
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text3);
+    margin-bottom: 6px;
+  }
+  .progress-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--green);
+    border-radius: 99px;
+    transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* Task list */
+  .section-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin: 1.25rem 0 8px;
+  }
+  .task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 1.5rem;
+  }
+  .task-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid transparent;
+    border-radius: var(--radius);
+    padding: 11px 14px;
+    transition: opacity 0.2s, transform 0.15s;
+    animation: slideIn 0.2s ease;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .task-item:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+  .task-item.done { opacity: 0.4; }
+  .task-item.done .task-text { text-decoration: line-through; }
+  .task-item.p-alta { border-left-color: var(--red); }
+  .task-item.p-media { border-left-color: var(--amber); }
+  .task-item.p-baixa { border-left-color: var(--green); }
+
+  .task-check {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border2);
+    cursor: pointer;
+    background: none;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .task-check:hover { border-color: var(--green); }
+  .task-check.checked { background: var(--green); border-color: var(--green); }
+  .task-check svg { display: none; }
+  .task-check.checked svg { display: block; }
+
+  .task-text {
+    flex: 1;
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.4;
+  }
+  .badges {
+    display: flex;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-weight: 500;
+  }
+  .prio-alta { background: var(--red-light); color: var(--red-text); }
+  .prio-media { background: var(--amber-light); color: var(--amber-text); }
+  .prio-baixa { background: var(--green-light); color: var(--green-text); }
+  .tag-trabalho { background: var(--blue-light); color: var(--blue-text); }
+  .tag-pessoal { background: var(--purple-light); color: var(--purple-text); }
+  .tag-saude { background: var(--green-light); color: var(--green-text); }
+  .tag-casa { background: var(--amber-light); color: var(--amber-text); }
+  .badge-rolled { background: #F0EDE6; color: #6B6760; }
+
+  .task-del {
+    background: none; border: none;
+    cursor: pointer;
+    color: var(--text3);
+    font-size: 18px;
+    line-height: 1;
+    padding: 2px;
+    opacity: 0;
+    transition: opacity 0.15s, color 0.15s;
+    flex-shrink: 0;
+  }
+  .task-item:hover .task-del { opacity: 1; }
+  .task-del:hover { color: var(--red); }
+
+  .empty {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text3);
+    font-size: 14px;
+  }
+  .empty .icon { font-size: 36px; margin-bottom: 10px; }
+
+  /* Add area */
+  .add-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .add-card label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 8px;
+  }
+  .add-input {
+    width: 100%;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    margin-bottom: 10px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .add-input:focus { border-color: var(--accent); background: #fff; }
+  .add-input::placeholder { color: var(--text3); }
+
+  .selects-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .add-select {
+    flex: 1;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text2);
+    background: var(--bg);
+    cursor: pointer;
+    outline: none;
+  }
+  .add-select:focus { border-color: var(--accent); }
+
+  .add-btn {
+    width: 100%;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 11px;
+    font-size: 14px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .add-btn:hover { background: #2E2860; }
+  .add-btn:active { transform: scale(0.98); }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    margin-top: 2.5rem;
+    font-size: 12px;
+    color: var(--text3);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="header-left">
+      <h1>Meu Planner</h1>
+      <p class="subtitle" id="full-date"></p>
+    </div>
+    <div class="day-nav">
+      <button class="nav-btn" onclick="changeDay(-1)" title="Dia anterior">&#8249;</button>
+      <span class="day-label" id="day-label"></span>
+      <button class="nav-btn" onclick="changeDay(1)" title="Próximo dia">&#8250;</button>
+    </div>
+  </div>
+
+  <div class="progress-wrap" id="prog-wrap">
+    <div class="progress-meta">
+      <span id="prog-text"></span>
+      <span id="prog-pct"></span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="prog-fill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div id="task-list" class="task-list"></div>
+
+  <div class="add-card">
+    <label>Nova tarefa</label>
+    <input class="add-input" id="task-input" type="text" placeholder="O que você precisa fazer?" maxlength="140" onkeydown="if(event.key==='Enter')addTask()" />
+    <div class="selects-row">
+      <select class="add-select" id="prio-select">
+        <option value="media">Prioridade média</option>
+        <option value="alta">Prioridade alta</option>
+        <option value="baixa">Prioridade baixa</option>
+        <option value="none">Sem prioridade</option>
+      </select>
+      <select class="add-select" id="tag-select">
+        <option value="none">Sem categoria</option>
+        <option value="trabalho">Trabalho</option>
+        <option value="pessoal">Pessoal</option>
+        <option value="saude">Saúde</option>
+        <option value="casa">Casa</option>
+      </select>
+    </div>
+    <button class="add-btn" onclick="addTask()">+ Adicionar tarefa</button>
+  </div>
+
+  <div class="footer">Suas tarefas ficam salvas neste navegador ✦</div>
+</div>
+
+<script>
+const MONTHS = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const MONTHS_SHORT = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const DAYS_FULL = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+const TAG_LABELS = { trabalho:'Trabalho', pessoal:'Pessoal', saude:'Saúde', casa:'Casa' };
+const PRIO_LABELS = { alta:'Alta', media:'Média', baixa:'Baixa' };
+const PRIO_ORDER = { alta:0, media:1, baixa:2, none:3 };
+let offset = 0;
+
+function getDateObj(off) {
+  const d = new Date(); d.setDate(d.getDate() + off); return d;
+}
+function getKey(off) { return getDateObj(off).toISOString().slice(0,10); }
+
+function getDayLabel(off) {
+  const d = getDateObj(off);
+  const date = d.getDate() + ' ' + MONTHS_SHORT[d.getMonth()];
+  if (off === 0) return 'Hoje · ' + date;
+  if (off === 1) return 'Amanhã · ' + date;
+  if (off === -1) return 'Ontem · ' + date;
+  const dn = DAYS_FULL[d.getDay()];
+  return dn.charAt(0).toUpperCase()+dn.slice(1)+' · '+date;
+}
+
+function getFullDate(off) {
+  const d = getDateObj(off);
+  return DAYS_FULL[d.getDay()].charAt(0).toUpperCase()+DAYS_FULL[d.getDay()].slice(1)+', '+d.getDate()+' de '+MONTHS[d.getMonth()]+' de '+d.getFullYear();
+}
+
+function load(k) { try { return JSON.parse(localStorage.getItem('myplanner_'+k)||'[]'); } catch(e){return[];} }
+function save(k,t) { try { localStorage.setItem('myplanner_'+k,JSON.stringify(t)); } catch(e){} }
+
+// Arrasta tarefas não concluídas de dias anteriores para hoje
+function rolloverTasks() {
+  const todayKey = getKey(0);
+  const migratedKey = 'myplanner_migrated_'+todayKey;
+  if (localStorage.getItem(migratedKey)) return; // já rodou hoje
+
+  const today = new Date();
+  // verifica os últimos 30 dias
+  for (let i = 1; i <= 30; i++) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const k = d.toISOString().slice(0,10);
+    const tasks = load(k);
+    const pending = tasks.filter(t => !t.done);
+    if (!pending.length) continue;
+
+    // marca as pendentes como arrastadas no dia original
+    const updated = tasks.map(t => t.done ? t : {...t, rolledOver: true});
+    save(k, updated);
+
+    // adiciona ao dia de hoje (sem duplicar)
+    const todayTasks = load(todayKey);
+    pending.forEach(t => {
+      const alreadyExists = todayTasks.some(tt => tt.text === t.text && !tt.done);
+      if (!alreadyExists) {
+        todayTasks.push({...t, rolledOver: false, rolledFrom: k});
+      }
+    });
+    save(todayKey, todayTasks);
+  }
+  localStorage.setItem(migratedKey, '1');
+}
+
+function render() {
+  const key = getKey(offset);
+  const tasks = load(key);
+  document.getElementById('day-label').textContent = getDayLabel(offset);
+  document.getElementById('full-date').textContent = getFullDate(offset);
+
+  const list = document.getElementById('task-list');
+  list.innerHTML = '';
+
+  if (!tasks.length) {
+    list.innerHTML = '<div class="empty"><div class="icon">📋</div>Nenhuma tarefa ainda.<br>Adicione algo abaixo!</div>';
+    document.getElementById('prog-wrap').style.display = 'none';
+    return;
+  }
+
+  const done = tasks.filter(t=>t.done).length;
+  const total = tasks.length;
+  const pct = Math.round(done/total*100);
+  document.getElementById('prog-wrap').style.display = 'block';
+  document.getElementById('prog-text').textContent = done+' de '+total+(total===1?' tarefa concluída':' tarefas concluídas');
+  document.getElementById('prog-pct').textContent = pct+'%';
+  document.getElementById('prog-fill').style.width = pct+'%';
+
+  const sorted = tasks.map((t,i)=>({...t,_i:i})).sort((a,b)=>{
+    if(a.done !== b.done) return a.done ? 1 : -1;
+    return (PRIO_ORDER[a.prio]||3)-(PRIO_ORDER[b.prio]||3);
+  });
+
+  sorted.forEach(t => {
+    const div = document.createElement('div');
+    div.className = 'task-item'+(t.done?' done':'')+(t.prio&&t.prio!=='none'?' p-'+t.prio:'');
+
+    const chk = document.createElement('button');
+    chk.className = 'task-check'+(t.done?' checked':'');
+    chk.title = t.done?'Desmarcar':'Marcar como feita';
+    chk.innerHTML = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const idx = t._i;
+    chk.onclick = () => toggle(key, idx);
+
+    const txt = document.createElement('span');
+    txt.className = 'task-text';
+    txt.textContent = t.text;
+
+    const badges = document.createElement('div');
+    badges.className = 'badges';
+    if (t.prio && t.prio !== 'none') {
+      const pb = document.createElement('span');
+      pb.className = 'badge prio-'+t.prio;
+      pb.textContent = PRIO_LABELS[t.prio];
+      badges.appendChild(pb);
+    }
+    if (t.tag && t.tag !== 'none') {
+      const tb = document.createElement('span');
+      tb.className = 'badge tag-'+t.tag;
+      tb.textContent = TAG_LABELS[t.tag];
+      badges.appendChild(tb);
+    }
+    if (t.rolledFrom) {
+      const rb = document.createElement('span');
+      rb.className = 'badge badge-rolled';
+      rb.title = 'Arrastada de '+t.rolledFrom;
+      rb.textContent = '↩ pendente';
+      badges.appendChild(rb);
+    }
+
+    const del = document.createElement('button');
+    del.className = 'task-del';
+    del.title = 'Remover';
+    del.textContent = '×';
+    del.onclick = () => remove(key, idx);
+
+    div.appendChild(chk);
+    div.appendChild(txt);
+    div.appendChild(badges);
+    div.appendChild(del);
+    list.appendChild(div);
+  });
+}
+
+function toggle(key,i){ const t=load(key); t[i].done=!t[i].done; save(key,t); render(); }
+function remove(key,i){ if(!confirm('Remover esta tarefa?')) return; const t=load(key); t.splice(i,1); save(key,t); render(); }
+
+function addTask(){
+  const inp = document.getElementById('task-input');
+  const prio = document.getElementById('prio-select').value;
+  const tag = document.getElementById('tag-select').value;
+  const text = inp.value.trim();
+  if(!text) { inp.focus(); return; }
+  const key = getKey(offset);
+  const tasks = load(key);
+  tasks.push({text,prio,tag,done:false});
+  save(key,tasks);
+  inp.value='';
+  render();
+  inp.focus();
+}
+
+function changeDay(d){ offset+=d; render(); }
+rolloverTasks();
+render();
+</script>
+</body>
+</html>
